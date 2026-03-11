@@ -1,0 +1,6 @@
+await import('./fetchDistricts.js')
+await import('./fetchBusStops.js')
+await import('./fetchSubwayStations.js')
+await import('./fetchBusFlow.js')
+await import('./fetchSubwayFlow.js')
+await import('./processAllSeoulData.js')
