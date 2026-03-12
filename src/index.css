@@ -404,50 +404,27 @@ button {
   font-size: 14px;
 }
 
-.trend-chart {
-  display: grid;
-  grid-template-columns: repeat(19, minmax(0, 1fr));
-  gap: 8px;
-  align-items: end;
-  min-height: 240px;
-}
-
-.trend-column {
-  display: grid;
-  gap: 6px;
-  justify-items: center;
-}
-
-.trend-bar-shell {
+.trend-chart-shell {
   width: 100%;
-  height: 140px;
-  display: flex;
-  align-items: flex-end;
-  padding: 6px 0;
-  border-radius: 12px;
-  background: linear-gradient(180deg, rgba(13, 95, 92, 0.05), rgba(13, 95, 92, 0.16));
+  min-height: 284px;
 }
 
-.trend-bar {
-  width: 100%;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #2ca79c 0%, #0d5f5c 100%);
+.trend-tooltip {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(17, 42, 40, 0.94);
+  color: #f4faf8;
+  box-shadow: 0 14px 28px rgba(18, 54, 51, 0.16);
 }
 
-.trend-value,
-.trend-label {
-  font-size: 11px;
-  text-align: center;
+.trend-tooltip strong {
+  font-size: 12px;
 }
 
-.trend-value {
-  min-height: 16px;
-  color: #244948;
-  font-weight: 600;
-}
-
-.trend-label {
-  color: var(--text-muted);
+.trend-tooltip span {
+  font-size: 13px;
 }
 
 .share-breakdown {
@@ -703,5 +680,14 @@ button {
   .panel-card,
   .status-card {
     padding: 16px;
+  }
+
+  .chart-card {
+    margin-top: 14px;
+    padding: 14px;
+  }
+
+  .trend-chart-shell {
+    min-height: 240px;
   }
 }

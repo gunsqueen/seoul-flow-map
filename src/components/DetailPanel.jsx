@@ -1,28 +1,109 @@
+import { useEffect, useState } from 'react'
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  LabelList,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
 import { HOUR_OPTIONS } from '../utils/constants'
 import { formatNumber, formatTypeLabel, getCurrentFlow } from '../utils/format'
 
-function TrendChart({ data }) {
-  const maxFlow = Math.max(...data.map((item) => item.flow), 1)
+function formatCompactValue(value) {
+  if (!Number.isFinite(value) || value <= 0) {
+    return '0'
+  }
+
+  if (value >= 1000) {
+    const compact = value >= 100000 ? (value / 1000).toFixed(0) : (value / 1000).toFixed(1)
+    return `${compact.replace(/\.0$/u, '')}k`
+  }
+
+  return `${value}`
+}
+
+function TrendTooltip({ active, payload, label }) {
+  if (!active || !payload?.length) {
+    return null
+  }
 
   return (
-    <div className="trend-chart">
-      {data.map((item, index) => {
-        const height = `${Math.max((item.flow / maxFlow) * 100, item.flow > 0 ? 6 : 2)}%`
-        return (
-          <div key={item.slot} className="trend-column" title={`${item.slot} · ${formatNumber(item.flow)}명`}>
-            <div className="trend-bar-shell">
-              <div className="trend-bar" style={{ height }} />
-            </div>
-            <span className="trend-value">{index % 3 === 0 ? formatNumber(item.flow) : ''}</span>
-            <span className="trend-label">{item.slot}</span>
-          </div>
-        )
-      })}
+    <div className="trend-tooltip">
+      <strong>{label}</strong>
+      <span>유동량 {formatNumber(payload[0].value)}명</span>
+    </div>
+  )
+}
+
+function TrendChart({ data, isMobile }) {
+  const chartHeight = isMobile ? 240 : 284
+  const barSize = isMobile ? 8 : 14
+  const tickInterval = isMobile ? 1 : 0
+
+  return (
+    <div className="trend-chart-shell">
+      <ResponsiveContainer width="100%" height={chartHeight}>
+        <BarChart
+          data={data}
+          margin={{
+            top: isMobile ? 10 : 18,
+            right: isMobile ? 8 : 12,
+            left: isMobile ? -16 : -6,
+            bottom: isMobile ? 0 : 6,
+          }}
+          barCategoryGap={isMobile ? '28%' : '18%'}
+        >
+          <CartesianGrid stroke="rgba(24, 48, 47, 0.08)" strokeDasharray="3 3" vertical={false} />
+          <XAxis
+            dataKey="slot"
+            axisLine={false}
+            tickLine={false}
+            minTickGap={isMobile ? 16 : 8}
+            interval={tickInterval}
+            tickMargin={8}
+            tickFormatter={(value) => (isMobile ? String(value).slice(0, 2) : value)}
+            tick={{ fill: '#55706f', fontSize: isMobile ? 11 : 12 }}
+          />
+          <YAxis
+            axisLine={false}
+            tickLine={false}
+            width={isMobile ? 34 : 46}
+            tickFormatter={formatCompactValue}
+            tick={{ fill: '#55706f', fontSize: isMobile ? 11 : 12 }}
+          />
+          <Tooltip
+            cursor={{ fill: 'rgba(13, 95, 92, 0.08)' }}
+            content={<TrendTooltip />}
+            labelFormatter={(value) => `${value}`}
+          />
+          <Bar dataKey="flow" name="유동량" fill="#0d5f5c" radius={[8, 8, 3, 3]} barSize={barSize} maxBarSize={barSize}>
+            {!isMobile ? <LabelList dataKey="flow" position="top" formatter={formatCompactValue} fontSize={11} fill="#244948" /> : null}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
     </div>
   )
 }
 
 function DetailPanel({ item, selectedTime, viewMode }) {
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 760px)').matches : false,
+  )
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 760px)')
+    const updateViewport = (event) => setIsMobile(event.matches)
+
+    mediaQuery.addEventListener('change', updateViewport)
+
+    return () => {
+      mediaQuery.removeEventListener('change', updateViewport)
+    }
+  }, [])
+
   if (!item) {
     return (
       <section className="panel-card detail-empty">
@@ -87,7 +168,7 @@ function DetailPanel({ item, selectedTime, viewMode }) {
       <div className="chart-card">
         <h3>시간대별 유동량 차트</h3>
         {hasFlows ? (
-          <TrendChart data={chartData} />
+          <TrendChart data={chartData} isMobile={isMobile} />
         ) : (
           <p className="detail-warning">시간대별 유동량 데이터가 없어 차트를 그릴 수 없습니다.</p>
         )}
